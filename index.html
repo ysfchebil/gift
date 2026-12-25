@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A Special Message 💐</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cormorant+Garamond:ital,wght@1,600;1,700&family=Playfair+Display:ital,wght@0,600;0,800;1,600&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body, html {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #0b0914;
+      font-family: 'Playfair Display', serif;
+      color: #fff;
+    }
+
+    /* Ambient background gradient & glowing spots */
+    .bg-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 50% 50%, #1a102f 0%, #0b0914 85%);
+      z-index: 1;
+    }
+
+    #canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 2;
+    }
+
+    /* Envelope Container */
+    .envelope-wrapper {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .envelope-wrapper.hide {
+      opacity: 0;
+      transform: translate(-50%, -40%) scale(0.7);
+      pointer-events: none;
+    }
+
+    .letter-card {
+      width: 320px;
+      height: 220px;
+      background: linear-gradient(135deg, #1f1a3a 0%, #120e24 100%);
+      border: 1px solid rgba(212, 175, 55, 0.5);
+      border-radius: 20px;
+      box-shadow:
+        0 15px 35px rgba(0, 0, 0, 0.7),
+        0 0 35px rgba(212, 175, 55, 0.25),
+        inset 0 0 15px rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .letter-card:hover {
+      transform: translateY(-6px) scale(1.03);
+      box-shadow:
+        0 20px 45px rgba(0, 0, 0, 0.8),
+        0 0 45px rgba(212, 175, 55, 0.4),
+        inset 0 0 20px rgba(255, 255, 255, 0.15);
+    }
+
+    .wax-seal {
+      width: 68px;
+      height: 68px;
+      background: radial-gradient(circle at 35% 35%, #e63946, #900c3f);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+      box-shadow:
+        0 4px 15px rgba(0,0,0,0.5),
+        inset 0 2px 4px rgba(255,255,255,0.4),
+        inset 0 -2px 4px rgba(0,0,0,0.6);
+      font-size: 30px;
+      border: 2px solid #b7094c;
+      animation: pulse-seal 2s infinite alternate;
+    }
+
+    @keyframes pulse-seal {
+      0% { transform: scale(1); box-shadow: 0 4px 15px rgba(230, 57, 70, 0.4); }
+      100% { transform: scale(1.08); box-shadow: 0 6px 25px rgba(230, 57, 70, 0.8); }
+    }
+
+    .letter-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 26px;
+      font-style: italic;
+      color: #f3e5ab;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+    }
+
+    .click-prompt {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      background: linear-gradient(90deg, #ffd700, #ffb7b2);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: 700;
+    }
+
+    /* Elegant Text Overlay */
+    .message-container {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.85);
+      z-index: 5;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 2s ease-in-out, transform 2s cubic-bezier(0.16, 1, 0.3, 1);
+      width: 100%;
+    }
+
+    .message-container.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .fuck-u-text {
+      font-family: 'Cinzel Decorative', 'Playfair Display', serif;
+      font-size: clamp(55px, 11vw, 140px);
+      font-weight: 700;
+      letter-spacing: 8px;
+      background: linear-gradient(135deg, #fff6d6 0%, #ffd700 30%, #f7aef8 70%, #e8b4b8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 25px rgba(255, 215, 0, 0.6)) drop-shadow(0 10px 25px rgba(0, 0, 0, 0.9));
+      line-height: 1.1;
+      margin: 0;
+      padding: 0 20px;
+    }
+
+    .subtext {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(18px, 3vw, 28px);
+      font-style: italic;
+      color: #e2c044;
+      letter-spacing: 4px;
+      margin-top: 15px;
+      opacity: 0.9;
+      text-shadow: 0 2px 12px rgba(0,0,0,0.9);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bg-overlay"></div>
+
+  <canvas id="canvas"></canvas>
+
+  <div class="envelope-wrapper" id="envelope">
+    <div class="letter-card">
+      <div class="wax-seal">💌</div>
+      <div class="letter-title">You have a message</div>
+      <div class="click-prompt">Click to open</div>
+    </div>
+  </div>
+
+  <div class="message-container" id="message">
+    <h1 class="fuck-u-text">FUCK U</h1>
+    <div class="subtext">♡ with all due respect ♡</div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const envelope = document.getElementById('envelope');
+    const message = document.getElementById('message');
+
+    let width, height;
+    function resize() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    // Color palettes for luxury flowers
+    const flowerPalettes = [
+      { petals: ['#ffb7b2', '#ff7b94', '#e63946', '#b5525c'], center: '#ffd700' },
+      { petals: ['#800f2f', '#a4133c', '#c9184a', '#ff4d6d'], center: '#ffb703' },
+      { petals: ['#cdb4db', '#ffc8dd', '#ffafcc', '#bde0fe'], center: '#fff3b0' },
+      { petals: ['#fff0f5', '#fde2e4', '#ffcad4', '#e2afff'], center: '#ffb700' },
+      { petals: ['#d62828', '#f77f00', '#fcbf49', '#eae2b7'], center: '#450920' }
+    ];
+
+    let animationStarted = false;
+    let startTime = 0;
+    let stems = [];
+    let particles = [];
+    let textRevealed = false;
+
+    class Stem {
+      constructor(x, y, angle, length, curve, width, delay) {
+        this.x = x;
+        this.y = y;
+        this.angle = angle;
+        this.length = length;
+        this.curve = curve;
+        this.width = width;
+        this.delay = delay;
+        this.progress = 0;
+        this.leaves = [];
+        this.flowers = [];
+
+        this.points = [];
+        const steps = 40;
+        for (let i = 0; i <= steps; i++) {
+          const t = i / steps;
+          const currentAngle = angle + Math.sin(t * Math.PI) * curve;
+          const px = (i === 0) ? x : this.points[i-1].x + Math.cos(currentAngle) * (length / steps);
+          const py = (i === 0) ? y : this.points[i-1].y + Math.sin(currentAngle) * (length / steps);
+          this.points.push({ x: px, y: py, angle: currentAngle });
+        }
+
+        const leafCount = Math.floor(Math.random() * 4) + 3;
+        for (let i = 1; i <= leafCount; i++) {
+          const pIdx = Math.floor((i / (leafCount + 1)) * (steps - 5)) + 3;
+          const side = (i % 2 === 0) ? 1 : -1;
+          this.leaves.push({
+            ptIdx: pIdx,
+            side: side,
+            size: Math.random() * 18 + 14,
+            angle: side * (Math.PI / 3 + Math.random() * 0.3),
+            progress: 0
+          });
+        }
+
+        const lastPt = this.points[steps];
+        this.flowers.push(new Flower(lastPt.x, lastPt.y, Math.random() * 35 + 40, delay + 2.0));
+
+        if (Math.random() > 0.3) {
+          const midIdx = Math.floor(steps * 0.65);
+          const midPt = this.points[midIdx];
+          this.flowers.push(new Flower(
+            midPt.x + (Math.random() - 0.5) * 30,
+            midPt.y + (Math.random() - 0.5) * 30,
+            Math.random() * 25 + 25,
+            delay + 2.5
+          ));
+        }
+      }
+
+      update(elapsed) {
+        if (elapsed < this.delay) return;
+        const stemTime = elapsed - this.delay;
+        this.progress = Math.min(1, stemTime / 2.2);
+
+        this.leaves.forEach(leaf => {
+          const leafAppearTime = this.delay + (leaf.ptIdx / this.points.length) * 2.2;
+          if (elapsed > leafAppearTime) {
+            leaf.progress = Math.min(1, (elapsed - leafAppearTime) / 0.8);
+          }
+        });
+
+        this.flowers.forEach(flower => flower.update(elapsed));
+      }
+
+      draw(ctx) {
+        if (this.progress <= 0) return;
+
+        const visibleCount = Math.floor(this.progress * (this.points.length - 1));
+        if (visibleCount < 1) return;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(this.points[0].x, this.points[0].y);
+        for (let i = 1; i <= visibleCount; i++) {
+          ctx.lineTo(this.points[i].x, this.points[i].y);
+        }
+
+        const grad = ctx.createLinearGradient(
+          this.points[0].x, this.points[0].y,
+          this.points[visibleCount].x, this.points[visibleCount].y
+        );
+        grad.addColorStop(0, '#1b3b22');
+        grad.addColorStop(0.5, '#2d5a27');
+        grad.addColorStop(1, '#4a7c36');
+
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = this.width;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+
+        this.leaves.forEach(leaf => {
+          if (leaf.ptIdx <= visibleCount && leaf.progress > 0) {
+            const pt = this.points[leaf.ptIdx];
+            const leafAngle = pt.angle + leaf.angle;
+
+            ctx.save();
+            ctx.translate(pt.x, pt.y);
+            ctx.rotate(leafAngle);
+            ctx.scale(leaf.progress, leaf.progress);
+
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.quadraticCurveTo(leaf.size * 0.5, -leaf.size * 0.4, leaf.size, 0);
+            ctx.quadraticCurveTo(leaf.size * 0.5, leaf.size * 0.4, 0, 0);
+
+            const leafGrad = ctx.createLinearGradient(0, 0, leaf.size, 0);
+            leafGrad.addColorStop(0, '#2d5a27');
+            leafGrad.addColorStop(1, '#528a38');
+            ctx.fillStyle = leafGrad;
+            ctx.fill();
+
+            ctx.strokeStyle = '#1b3b22';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+
+            ctx.restore();
+          }
+        });
+
+        ctx.restore();
+
+        this.flowers.forEach(flower => flower.draw(ctx));
+      }
+    }
+
+    class Flower {
+      constructor(x, y, radius, bloomDelay) {
+        this.x = x;
+        this.y = y;
+        this.radius = radius;
+        this.bloomDelay = bloomDelay;
+        this.progress = 0;
+        this.palette = flowerPalettes[Math.floor(Math.random() * flowerPalettes.length)];
+        this.petalCount = Math.floor(Math.random() * 4) * 2 + 10;
+        this.rotation = Math.random() * Math.PI * 2;
+        this.layers = 3;
+      }
+
+      update(elapsed) {
+        if (elapsed < this.bloomDelay) return;
+        const bloomTime = elapsed - this.bloomDelay;
+        this.progress = Math.min(1, bloomTime / 1.8);
+      }
+
+      draw(ctx) {
+        if (this.progress <= 0) return;
+
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        ctx.rotate(this.rotation + (1 - this.progress) * 0.5);
+
+        const scale = Math.sin(this.progress * Math.PI * 0.5);
+
+        for (let layer = 0; layer < this.layers; layer++) {
+          const layerScale = scale * (1 - layer * 0.22);
+          const layerRadius = this.radius * layerScale;
+          const count = this.petalCount - layer * 2;
+          const color = this.palette.petals[layer % this.palette.petals.length];
+
+          ctx.save();
+          ctx.rotate((layer * Math.PI) / count);
+
+          for (let i = 0; i < count; i++) {
+            const angle = (i / count) * Math.PI * 2;
+            ctx.save();
+            ctx.rotate(angle);
+
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.bezierCurveTo(
+              -layerRadius * 0.35, -layerRadius * 0.6,
+              -layerRadius * 0.25, -layerRadius * 1.1,
+              0, -layerRadius * 1.25
+            );
+            ctx.bezierCurveTo(
+              layerRadius * 0.25, -layerRadius * 1.25,
+              layerRadius * 0.35, -layerRadius * 0.6,
+              0, 0
+            );
+
+            const petalGrad = ctx.createRadialGradient(0, 0, 0, 0, -layerRadius, layerRadius);
+            petalGrad.addColorStop(0, '#ffffff');
+            petalGrad.addColorStop(0.3, color);
+            petalGrad.addColorStop(1, adjustColor(color, -40));
+
+            ctx.fillStyle = petalGrad;
+            ctx.shadowColor = 'rgba(0,0,0,0.3)';
+            ctx.shadowBlur = 8;
+            ctx.fill();
+
+            ctx.restore();
+          }
+          ctx.restore();
+        }
+
+        const centerRadius = this.radius * 0.28 * scale;
+
+        ctx.beginPath();
+        ctx.arc(0, 0, centerRadius, 0, Math.PI * 2);
+        const centerGrad = ctx.createRadialGradient(0, 0, 0, 0, 0, centerRadius);
+        centerGrad.addColorStop(0, '#fff');
+        centerGrad.addColorStop(0.5, this.palette.center);
+        centerGrad.addColorStop(1, '#e65100');
+        ctx.fillStyle = centerGrad;
+        ctx.fill();
+
+        const stamenCount = 12;
+        for (let i = 0; i < stamenCount; i++) {
+          const sAngle = (i / stamenCount) * Math.PI * 2;
+          const sx = Math.cos(sAngle) * centerRadius * 1.2;
+          const sy = Math.sin(sAngle) * centerRadius * 1.2;
+
+          ctx.beginPath();
+          ctx.arc(sx, sy, 2 * scale, 0, Math.PI * 2);
+          ctx.fillStyle = '#ffd700';
+          ctx.fill();
+        }
+
+        ctx.restore();
+      }
+    }
+
+    function adjustColor(hex, amount) {
+      let col = hex.replace('#', '');
+      if (col.length === 3) col = col.split('').map(c => c + c).join('');
+      let num = parseInt(col, 16);
+      let r = Math.max(0, Math.min(255, (num >> 16) + amount));
+      let g = Math.max(0, Math.min(255, ((num >> 8) & 0x00FF) + amount));
+      let b = Math.max(0, Math.min(255, (num & 0x0000FF) + amount));
+      return '#' + (g | (b << 8) | (r << 16)).toString(16).padStart(6, '0');
+    }
+
+    class Particle {
+      constructor() {
+        this.reset();
+      }
+      reset() {
+        this.x = Math.random() * width;
+        this.y = height + Math.random() * 100;
+        this.size = Math.random() * 3 + 1;
+        this.speedY = Math.random() * 1.5 + 0.5;
+        this.speedX = (Math.random() - 0.5) * 0.8;
+        this.opacity = Math.random() * 0.7 + 0.3;
+        this.hue = Math.random() * 40 + 40;
+      }
+      update() {
+        this.y -= this.speedY;
+        this.x += Math.sin(this.y * 0.01) * 0.5 + this.speedX;
+        if (this.y < -10) this.reset();
+      }
+      draw(ctx) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fillStyle = `hsla(${this.hue}, 100%, 75%, ${this.opacity})`;
+        ctx.shadowColor = `hsla(${this.hue}, 100%, 75%, 0.8)`;
+        ctx.shadowBlur = 10;
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    function initBouquet() {
+      stems = [];
+      particles = [];
+
+      const stemConfigs = [
+        { x: width * 0.5, y: height + 20, angle: -Math.PI/2 - 0.25, len: height * 0.65, curve: 0.3, width: 9, delay: 0 },
+        { x: width * 0.5, y: height + 20, angle: -Math.PI/2 + 0.25, len: height * 0.65, curve: -0.3, width: 9, delay: 0.2 },
+        { x: width * 0.2, y: height + 20, angle: -Math.PI/2 + 0.35, len: height * 0.55, curve: -0.4, width: 7, delay: 0.5 },
+        { x: width * 0.1, y: height + 20, angle: -Math.PI/2 + 0.5, len: height * 0.45, curve: -0.5, width: 6, delay: 0.8 },
+        { x: width * 0.3, y: height + 20, angle: -Math.PI/2 + 0.15, len: height * 0.7, curve: -0.2, width: 8, delay: 0.3 },
+        { x: width * 0.8, y: height + 20, angle: -Math.PI/2 - 0.35, len: height * 0.55, curve: 0.4, width: 7, delay: 0.5 },
+        { x: width * 0.9, y: height + 20, angle: -Math.PI/2 - 0.5, len: height * 0.45, curve: 0.5, width: 6, delay: 0.8 },
+        { x: width * 0.7, y: height + 20, angle: -Math.PI/2 - 0.15, len: height * 0.7, curve: 0.2, width: 8, delay: 0.3 },
+        { x: width * 0.05, y: -20, angle: Math.PI/4, len: height * 0.45, curve: 0.3, width: 6, delay: 1.0 },
+        { x: width * 0.95, y: -20, angle: (3 * Math.PI)/4, len: height * 0.45, curve: -0.3, width: 6, delay: 1.2 }
+      ];
+
+      stemConfigs.forEach(cfg => {
+        stems.push(new Stem(cfg.x, cfg.y, cfg.angle, cfg.len, cfg.curve, cfg.width, cfg.delay));
+      });
+
+      for (let i = 0; i < 40; i++) {
+        particles.push(new Particle());
+      }
+    }
+
+    envelope.addEventListener('click', () => {
+      envelope.classList.add('hide');
+      animationStarted = true;
+      startTime = performance.now();
+      initBouquet();
+      requestAnimationFrame(loop);
+    });
+
+    function loop(now) {
+      const elapsed = (now - startTime) / 1000;
+
+      ctx.clearRect(0, 0, width, height);
+
+      particles.forEach(p => {
+        p.update();
+        p.draw(ctx);
+      });
+
+      stems.forEach(stem => {
+        stem.update(elapsed);
+        stem.draw(ctx);
+      });
+
+      if (elapsed > 4.6 && !textRevealed) {
+        textRevealed = true;
+        message.classList.add('show');
+      }
+
+      requestAnimationFrame(loop);
+    }
+  </script>
+</body>
+</html>
